@@ -1,0 +1,1944 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chair and bed plan</title>
+    <meta name="robots" content="noindex" />
+    <meta
+      name="claude:search"
+      content="A no-equipment exercise plan done sitting on a chair or lying on a bed, with an animated stick-figure demo for each of its ten moves. Pick the chair session or the bed session, follow the figure through each set with a rest timer, and the day gets ticked off. Also lists simple eating rules for fat loss. Similar to a home workout app or a physio exercise sheet."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap"
+    />
+    <style>
+      /* Layout: one column. Each session is a sticky left rail (when, setup, start) beside a list of rows, every row an animated figure plus its dose and cues. */
+      :root {
+        --bg: #ecefec;
+        --surface: #f7f9f7;
+        --ink: #17201c;
+        --muted: #56635c;
+        --line: #d2d9d4;
+        --accent: #b83a08;
+        --tag-bg: #f3ddd2;
+        --ok: #2b7755;
+        --fig: #17201c;
+        --fig-far: #a7b2ab;
+        --prop: #b4bfb8;
+        --prop-fill: #dfe5e0;
+        --shadow: 0 2px 8px rgba(23, 32, 28, 0.07);
+        --font-display:
+          "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+        --font-body: "Instrument Sans", "Avenir Next", "Segoe UI", sans-serif;
+        --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #111614;
+          --surface: #19201d;
+          --ink: #e7ede9;
+          --muted: #97a49d;
+          --line: #2b3531;
+          --accent: #ff8a57;
+          --tag-bg: #3a2418;
+          --ok: #6fcf9f;
+          --fig: #e7ede9;
+          --fig-far: #55605a;
+          --prop: #3c4842;
+          --prop-fill: #222b27;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #111614;
+        --surface: #19201d;
+        --ink: #e7ede9;
+        --muted: #97a49d;
+        --line: #2b3531;
+        --accent: #ff8a57;
+        --tag-bg: #3a2418;
+        --ok: #6fcf9f;
+        --fig: #e7ede9;
+        --fig-far: #55605a;
+        --prop: #3c4842;
+        --prop-fill: #222b27;
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 1rem/1.65 var(--font-body);
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        margin: 0;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+      }
+      ul,
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .mono {
+        font: 500 0.72rem/1.4 var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding-block: clamp(40px, 7vw, 88px) 112px;
+        padding-left: max(20px, env(safe-area-inset-left, 0px));
+        padding-right: max(20px, env(safe-area-inset-right, 0px));
+        display: grid;
+        gap: clamp(64px, 10vw, 116px);
+      }
+      .wrap > * {
+        min-width: 0;
+      }
+
+      /* header */
+      .top {
+        display: grid;
+        gap: 40px;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+        align-items: end;
+      }
+      .top > * {
+        min-width: 0;
+      }
+      .intro {
+        display: grid;
+        gap: 20px;
+      }
+      h1 {
+        font-size: clamp(2.7rem, 7.4vw, 4.8rem);
+        font-weight: 700;
+      }
+      .lede {
+        font-size: 1.15rem;
+        max-width: 34ch;
+        color: var(--muted);
+      }
+      .today {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 24px;
+        display: grid;
+        gap: 18px;
+      }
+      .today h2 {
+        font-size: 1.9rem;
+        font-weight: 650;
+      }
+      .today-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        align-items: center;
+      }
+      .week {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 6px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+      }
+      .week li {
+        display: grid;
+        gap: 4px;
+        justify-items: center;
+        padding: 8px 0;
+        border-radius: 6px;
+        border: 1px solid transparent;
+      }
+      .week .d {
+        font: 500 0.72rem/1 var(--font-mono);
+        color: var(--muted);
+      }
+      .week .w {
+        font: 500 0.7rem/1 var(--font-body);
+        color: var(--muted);
+      }
+      .week .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1.5px solid var(--prop);
+      }
+      .week li.done .dot {
+        background: var(--ok);
+        border-color: var(--ok);
+      }
+      .week li.off .dot {
+        border-style: dotted;
+      }
+      .week li.is-today {
+        border-color: var(--ink);
+      }
+      .week li.is-today .d,
+      .week li.is-today .w {
+        color: var(--ink);
+      }
+
+      .rise {
+        animation: rise 0.6s var(--ease) both;
+        animation-delay: calc(var(--i, 0) * 80ms);
+      }
+      @keyframes rise {
+        from {
+          opacity: 0.35;
+          transform: translateY(12px);
+        }
+      }
+
+      /* every-rep rules */
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 28px;
+        border-top: 1px solid var(--line);
+        padding-top: 28px;
+      }
+      .rules li {
+        display: grid;
+        gap: 8px;
+        align-content: start;
+      }
+      .rules p {
+        font-size: 0.95rem;
+      }
+      @media (max-width: 860px) {
+        .rules {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 460px) {
+        .rules {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* sessions */
+      .session {
+        display: grid;
+        grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+        gap: clamp(24px, 5vw, 64px);
+        align-items: start;
+      }
+      .rail {
+        position: sticky;
+        top: 24px;
+        display: grid;
+        gap: 14px;
+        justify-items: start;
+      }
+      .rail h2 {
+        font-size: 2.2rem;
+        font-weight: 650;
+      }
+      .rail p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .move {
+        display: grid;
+        grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+        gap: 24px;
+        padding-block: 24px;
+        border-top: 1px solid var(--line);
+        align-items: start;
+      }
+      .move > * {
+        min-width: 0;
+      }
+      .move-body {
+        display: grid;
+        gap: 10px;
+      }
+      .move-head {
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+      }
+      .move-head .idx {
+        font: 500 0.8rem/1 var(--font-mono);
+        color: var(--muted);
+      }
+      .move h3 {
+        font-size: 1.45rem;
+        font-weight: 650;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tags span {
+        font: 500 0.66rem/1 var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: var(--tag-bg);
+        color: var(--accent);
+        padding: 6px 9px;
+        border-radius: 999px;
+      }
+      .dose {
+        font: 500 0.95rem/1.3 var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .cues {
+        display: grid;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        max-width: 52ch;
+      }
+      .cues li {
+        padding-left: 16px;
+        position: relative;
+      }
+      .cues li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.72em;
+        width: 7px;
+        height: 1.5px;
+        background: var(--prop);
+      }
+      @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+          .move {
+            animation: reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 40%;
+          }
+        }
+      }
+      @keyframes reveal {
+        from {
+          opacity: 0.35;
+          transform: translateY(16px);
+        }
+      }
+      @media (max-width: 860px) {
+        .top,
+        .session {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .rail {
+          position: static;
+        }
+      }
+      @media (max-width: 620px) {
+        .move {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* figure */
+      .figbox {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        position: relative;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        transition:
+          transform 0.35s var(--ease),
+          box-shadow 0.35s var(--ease);
+      }
+      .figbox:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+      }
+      .figbox svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .figbox .capbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 12px;
+        border-top: 1px solid var(--line);
+        font: 500 0.68rem/1.2 var(--font-mono);
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .figbox .state {
+        opacity: 0;
+        transition: opacity 0.2s linear;
+      }
+      .figbox.paused .state {
+        opacity: 1;
+      }
+      .seg {
+        stroke: var(--fig);
+        stroke-linecap: round;
+        fill: none;
+      }
+      .seg.far {
+        stroke: var(--fig-far);
+      }
+      .seg.work {
+        stroke: var(--accent);
+      }
+      .head,
+      .hand {
+        fill: var(--fig);
+      }
+      .hand.work {
+        fill: var(--accent);
+      }
+      .p-line {
+        stroke: var(--prop);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        fill: none;
+      }
+      .p-line.thick {
+        stroke-width: 4;
+      }
+      .p-fill {
+        fill: var(--prop-fill);
+        stroke: var(--prop);
+        stroke-width: 1.5;
+      }
+      .p-soft {
+        fill: var(--surface);
+        stroke: var(--prop);
+        stroke-width: 1.5;
+      }
+      .fx {
+        stroke: var(--accent);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        opacity: 0;
+        transition: opacity 0.25s linear;
+      }
+      .fx.on {
+        opacity: 1;
+      }
+
+      /* buttons */
+      .btn {
+        appearance: none;
+        border: 0;
+        border-radius: 6px;
+        background: var(--ink);
+        color: var(--bg);
+        font: 600 0.95rem/1 var(--font-body);
+        padding: 14px 20px;
+        cursor: pointer;
+        transition: transform 0.2s var(--ease);
+      }
+      .btn:hover {
+        transform: scale(0.98);
+      }
+      .btn-quiet {
+        appearance: none;
+        background: none;
+        border: 0;
+        padding: 6px 0;
+        color: var(--muted);
+        font: 500 0.9rem/1.2 var(--font-body);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        transition: color 0.2s linear;
+      }
+      .btn-quiet:hover {
+        color: var(--ink);
+      }
+
+      /* text sections */
+      .block {
+        display: grid;
+        grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+        gap: clamp(24px, 5vw, 64px);
+        align-items: start;
+      }
+      .block > * {
+        min-width: 0;
+      }
+      .block h2 {
+        font-size: 2rem;
+        font-weight: 650;
+      }
+      .block .side {
+        display: grid;
+        gap: 12px;
+      }
+      .block .side p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      @media (max-width: 860px) {
+        .block {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .goals {
+        display: grid;
+      }
+      .goals li {
+        display: grid;
+        grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr) minmax(
+            0,
+            1.1fr
+          );
+        gap: 20px;
+        padding-block: 18px;
+        border-top: 1px solid var(--line);
+      }
+      .goals li > * {
+        min-width: 0;
+      }
+      .goals .g {
+        font: 650 1.15rem/1.2 var(--font-display);
+        letter-spacing: -0.02em;
+      }
+      .goals .how {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .goals .where {
+        font: 500 0.8rem/1.5 var(--font-mono);
+        color: var(--ink);
+      }
+      @media (max-width: 620px) {
+        .goals li {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 6px;
+        }
+      }
+      .food {
+        display: grid;
+        counter-reset: f;
+      }
+      .food li {
+        display: grid;
+        grid-template-columns: 2.2rem minmax(0, 1fr);
+        gap: 8px;
+        padding-block: 16px;
+        border-top: 1px solid var(--line);
+        counter-increment: f;
+      }
+      .food li::before {
+        content: counter(f);
+        font: 500 0.8rem/1.9 var(--font-mono);
+        color: var(--muted);
+      }
+      .food b {
+        font-weight: 600;
+      }
+      .food span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .extra {
+        margin-top: 20px;
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        font-size: 0.95rem;
+      }
+      .limits {
+        display: grid;
+        gap: 0;
+      }
+      .limits li {
+        padding-block: 16px;
+        border-top: 1px solid var(--line);
+        display: grid;
+        gap: 4px;
+      }
+      .limits b {
+        font-weight: 600;
+      }
+      .limits span {
+        color: var(--muted);
+        font-size: 0.95rem;
+        max-width: 62ch;
+      }
+
+      /* guided session */
+      dialog.player {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        border: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      dialog.player::backdrop {
+        background: var(--bg);
+      }
+      .pl {
+        height: 100%;
+        max-width: 1080px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 20px;
+        padding-block: 18px 24px;
+        padding-left: max(20px, env(safe-area-inset-left, 0px));
+        padding-right: max(20px, env(safe-area-inset-right, 0px));
+      }
+      .pl-top {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: center;
+      }
+      .pl-bar {
+        height: 3px;
+        background: var(--line);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .pl-bar i {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+        transform-origin: left;
+        transform: scaleX(0);
+        transition: transform 0.5s var(--ease);
+      }
+      .pl-mid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: clamp(20px, 4vw, 56px);
+        align-items: center;
+        overflow: auto;
+      }
+      .pl-mid:has(#pl-stage[hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pl-mid > * {
+        min-width: 0;
+      }
+      .pl-info {
+        display: grid;
+        gap: 14px;
+        align-content: center;
+      }
+      .pl-info h2 {
+        font-size: clamp(1.9rem, 4.4vw, 3rem);
+        font-weight: 700;
+      }
+      .pl-set {
+        font: 500 0.95rem/1.3 var(--font-mono);
+      }
+      .pl-rep {
+        font: 700 clamp(2.6rem, 7vw, 4rem)/1 var(--font-display);
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+      .pl-rep small {
+        font: 500 0.95rem/1 var(--font-mono);
+        letter-spacing: 0;
+        color: var(--muted);
+        margin-left: 8px;
+      }
+      .pl-clock {
+        font: 700 clamp(4rem, 14vw, 7rem)/1 var(--font-display);
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+      .pl-actions {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .pl-actions .btn {
+        padding: 18px 28px;
+        font-size: 1.05rem;
+      }
+      @media (max-width: 760px) {
+        .pl-mid {
+          grid-template-columns: minmax(0, 1fr);
+          align-items: start;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .rise {
+          animation: none;
+        }
+        .figbox,
+        .btn,
+        .pl-bar i {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="intro">
+          <p class="mono rise" style="--i: 0">
+            No equipment · sitting or lying down
+          </p>
+          <h1 class="rise" style="--i: 1">Chair and bed plan</h1>
+          <p class="lede rise" style="--i: 2">
+            One day in a chair, the next on the bed, Sunday off. Five slow moves
+            each time. Nothing here should make you sweat.
+          </p>
+        </div>
+        <div class="today rise" style="--i: 3" id="today"></div>
+      </header>
+
+      <section aria-labelledby="rules-h">
+        <h2 id="rules-h" class="mono" style="margin-bottom: 14px">
+          Every rep, every day
+        </h2>
+        <ul class="rules">
+          <li>
+            <p class="mono">Breathe</p>
+            <p>
+              Breathe out on the effort, in on the way back. Never hold your
+              breath.
+            </p>
+          </li>
+          <li>
+            <p class="mono">Stop early</p>
+            <p>
+              End each set while you could still do two or three more. No
+              straining.
+            </p>
+          </li>
+          <li>
+            <p class="mono">Go slow</p>
+            <p>
+              About one second out, two seconds back. Slow is what keeps it
+              sweat-free.
+            </p>
+          </li>
+          <li>
+            <p class="mono">Stop signs</p>
+            <p>
+              Sharp pain, chest tightness or dizziness means you are done for
+              the day.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="session" id="chair" aria-labelledby="chair-h">
+        <div class="rail">
+          <p class="mono">Mon · Wed · Fri</p>
+          <h2 id="chair-h">Chair session</h2>
+          <p>Back, arms and thighs. All of it sitting down.</p>
+          <p>
+            Set up: chair pushed against a wall so it cannot slide, table within
+            reach.
+          </p>
+          <p class="mono">5 moves · 10 to 15 min</p>
+          <button type="button" class="btn" data-start="chair">
+            Start chair session
+          </button>
+        </div>
+        <ol class="moves" data-moves="chair"></ol>
+      </section>
+
+      <section class="session" id="bed" aria-labelledby="bed-h">
+        <div class="rail">
+          <p class="mono">Tue · Thu · Sat</p>
+          <h2 id="bed-h">Bed session</h2>
+          <p>Butt, back and thighs. Lying down until the last move.</p>
+          <p>Set up: one pillow for your head, one to go under your hips.</p>
+          <p class="mono">5 moves · 10 to 15 min</p>
+          <button type="button" class="btn" data-start="bed">
+            Start bed session
+          </button>
+        </div>
+        <ol class="moves" data-moves="bed"></ol>
+      </section>
+
+      <section class="block" aria-labelledby="goals-h">
+        <div class="side">
+          <h2 id="goals-h">What each goal takes</h2>
+          <p>
+            Your list, what moves each item, and where that lives in the plan.
+          </p>
+        </div>
+        <ul class="goals">
+          <li>
+            <p class="g">Shoulders back</p>
+            <p class="how">
+              A stronger mid-back, so they stay there without you thinking about
+              it.
+            </p>
+            <p class="where">Blade squeeze · W raise · Elbow press</p>
+          </li>
+          <li>
+            <p class="g">Bigger arms</p>
+            <p class="how">
+              Biceps and triceps worked close to tired, three times a week.
+            </p>
+            <p class="where">
+              Chair lift-off · Leg-weight curl · Table push-pull
+            </p>
+          </li>
+          <li>
+            <p class="g">Flatter chest</p>
+            <p class="how">
+              Lower body fat overall, plus posture. There is no chest exercise
+              here on purpose: building the muscle underneath adds size.
+            </p>
+            <p class="where">Food rules · every back move</p>
+          </li>
+          <li>
+            <p class="g">Strong butt</p>
+            <p class="how">Hip lifts with a real squeeze at the top.</p>
+            <p class="where">Glute bridge · Side leg raise · Sit to stand</p>
+          </li>
+          <li>
+            <p class="g">Slimmer thighs</p>
+            <p class="how">
+              Fat leaves the thighs as total fat drops. Leg work firms what is
+              under it.
+            </p>
+            <p class="where">Food rules · Sit to stand · Leg straighten</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="block" aria-labelledby="food-h">
+        <div class="side">
+          <h2 id="food-h">Fat loss happens at the table</h2>
+          <p>
+            Sitting and lying exercise burns very little. These five rules do
+            the fat loss. The sessions decide what is left underneath.
+          </p>
+        </div>
+        <div>
+          <ol class="food">
+            <li>
+              <div>
+                <b>Protein at every meal.</b
+                ><span
+                  >Eggs, Greek yogurt, chicken, fish, paneer, tofu, dal. 100 to
+                  120 g across the day, from food.</span
+                >
+              </div>
+            </li>
+            <li>
+              <div>
+                <b>Half of every plate is vegetables or fruit.</b
+                ><span>Volume and fibre keep you full on fewer calories.</span>
+              </div>
+            </li>
+            <li>
+              <div>
+                <b>Drink nothing with calories.</b
+                ><span>Water, black coffee, tea, zero-sugar drinks.</span>
+              </div>
+            </li>
+            <li>
+              <div>
+                <b>Do not get snacks delivered.</b
+                ><span>What is not in the room does not get eaten in bed.</span>
+              </div>
+            </li>
+            <li>
+              <div>
+                <b>Measure your waist at the navel every Sunday morning.</b
+                ><span
+                  >No change after two weeks: halve the rice, bread or noodles
+                  at dinner.</span
+                >
+              </div>
+            </li>
+          </ol>
+          <p class="extra">
+            <b>One optional extra.</b> After your biggest meal, walk around the
+            room for five to ten minutes at phone-call pace. It is slow enough
+            not to sweat, it is the cheapest calorie burn you can add, and it
+            softens the blood-sugar spike from the meal.
+          </p>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="limits-h">
+        <div class="side">
+          <h2 id="limits-h">What this plan cannot do</h2>
+          <p>Better to know now than to feel cheated in a month.</p>
+        </div>
+        <ul class="limits">
+          <li>
+            <b>Pick where the fat comes off.</b
+            ><span
+              >Chest, belly and thighs slim down together as total fat drops. No
+              exercise targets one spot.</span
+            >
+          </li>
+          <li>
+            <b>Remove all body fat.</b
+            ><span
+              >Nobody healthy has none. The target is lean, and up to half a
+              kilo a week is a realistic pace.</span
+            >
+          </li>
+          <li>
+            <b>Flatten a chest that is not fat.</b
+            ><span
+              >Soft chest tissue shrinks with fat loss. A firm, rubbery lump
+              behind the nipple is gland tissue, which food and exercise do not
+              change, and some medications cause it. A doctor can tell the
+              difference in one visit.</span
+            >
+          </li>
+          <li>
+            <b>Stay hard forever.</b
+            ><span
+              >When a set feels easy two sessions running, add two reps, up to
+              15. Then slow to three seconds each way. Then add a third
+              set.</span
+            >
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <dialog class="player" id="player" aria-label="Guided session">
+      <div class="pl">
+        <div class="pl-top">
+          <span class="mono" id="pl-count"></span>
+          <div class="pl-bar" aria-hidden="true"><i id="pl-fill"></i></div>
+          <button type="button" class="btn-quiet" id="pl-close">Close</button>
+        </div>
+        <div class="pl-mid">
+          <div id="pl-stage"></div>
+          <div class="pl-info" id="pl-info"></div>
+        </div>
+        <div class="pl-actions" id="pl-actions"></div>
+      </div>
+    </dialog>
+
+    <script>
+      (() => {
+        "use strict";
+
+        /* ---------- The plan. Edit text, doses and order here. ---------- */
+        const SEAT = { legN: { ik: [116, 123] }, legF: { ik: [109, 123] } };
+        const FLAT = { legN: { ik: [168, 96] }, legF: { ik: [163, 96] } };
+
+        const PLAN = {
+          rest: 30,
+          sessions: [
+            {
+              id: "chair",
+              name: "Chair session",
+              days: [1, 3, 5],
+              where: "Sitting on a chair, next to a table",
+              moves: ["squeeze", "liftoff", "legcurl", "table", "legext"],
+            },
+            {
+              id: "bed",
+              name: "Bed session",
+              days: [2, 4, 6],
+              where: "Lying on the bed",
+              moves: ["bridge", "sideleg", "wraise", "elbow", "sitstand"],
+            },
+          ],
+          moves: {
+            squeeze: {
+              name: "Blade squeeze",
+              tags: ["Upper back", "Shoulders back"],
+              sets: 2,
+              reps: 10,
+              note: "hold 2 s",
+              cues: [
+                "Sit tall, elbows bent at your sides.",
+                "Pull your elbows straight back and pinch your shoulder blades together.",
+                "Shoulders stay down, away from your ears.",
+              ],
+              props: ["floor", "chair"],
+              work: ["uarmN"],
+              poses: [
+                { hip: [84, 93], torso: -88, armN: { fk: [80, 2] }, ...SEAT },
+                {
+                  hip: [84, 93],
+                  torso: -92,
+                  armN: { fk: [122, -10] },
+                  ...SEAT,
+                },
+              ],
+              seq: [
+                { to: 1, move: 1.1, hold: 2, cap: "Squeeze · 2 s" },
+                { to: 0, move: 1.3, hold: 0.5, cap: "Let go" },
+              ],
+            },
+            liftoff: {
+              name: "Chair lift-off",
+              tags: ["Triceps"],
+              sets: 2,
+              reps: 6,
+              note: "slow down",
+              cues: [
+                "Hands flat on the seat beside your hips.",
+                "Press down until your arms are straight and your hips float just off the seat.",
+                "Feet stay on the floor and help as much as you need.",
+              ],
+              props: ["floor", "chair"],
+              work: ["uarmN", "farmN"],
+              opt: { ua: 22, fa: 22 },
+              poses: [
+                { hip: [84, 93], torso: -90, armN: { ik: [89, 94] }, ...SEAT },
+                { hip: [84, 87], torso: -86, armN: { ik: [89, 94] }, ...SEAT },
+              ],
+              seq: [
+                { to: 1, move: 1.2, hold: 1, cap: "Press down · lift" },
+                { to: 0, move: 1.8, hold: 0.6, cap: "Lower slowly" },
+              ],
+            },
+            legcurl: {
+              name: "Leg-weight curl",
+              tags: ["Biceps"],
+              sets: 2,
+              reps: 8,
+              each: true,
+              note: "3 s down",
+              cues: [
+                "Clasp both hands under one thigh, just behind the knee.",
+                "Curl the leg up toward your chest using only your arms. The leg stays heavy.",
+                "Take three seconds to lower. Too easy: push the leg down against your hands.",
+              ],
+              props: ["floor", "chair"],
+              work: ["uarmN", "farmN"],
+              opt: { grabDy: 5 },
+              poses: [
+                {
+                  hip: [84, 93],
+                  torso: -76,
+                  armN: { grab: 0.7 },
+                  legN: { fk: [0, 90], foot: 0 },
+                  legF: { ik: [109, 123] },
+                },
+                {
+                  hip: [84, 93],
+                  torso: -84,
+                  armN: { grab: 0.7 },
+                  legN: { fk: [-32, 84], foot: -6 },
+                  legF: { ik: [109, 123] },
+                },
+              ],
+              seq: [
+                { to: 1, move: 1.4, hold: 0.6, cap: "Curl the leg up" },
+                { to: 0, move: 3, hold: 0.5, cap: "3 s down · arms resist" },
+              ],
+            },
+            table: {
+              name: "Table push-pull",
+              tags: ["Biceps", "Triceps"],
+              sets: 2,
+              reps: 4,
+              unit: "rounds",
+              note: "5 s each way",
+              cues: [
+                "Palms up under the table edge. Pull up as if curling the table, 5 seconds.",
+                "Palms down on top. Press as if pushing it into the floor, 5 seconds.",
+                "Firm, not maximal. Count out loud so you keep breathing.",
+              ],
+              props: ["floor", "chair", "table"],
+              work: ["uarmN", "farmN"],
+              fx: [
+                { step: 0, at: [122, 62], dir: -1 },
+                { step: 2, at: [122, 62], dir: 1 },
+              ],
+              poses: [
+                { hip: [84, 93], torso: -90, armN: { ik: [105, 84] }, ...SEAT },
+                { hip: [84, 93], torso: -90, armN: { ik: [95, 78] }, ...SEAT },
+                {
+                  hip: [84, 93],
+                  torso: -90,
+                  armN: { ik: [106, 72.5] },
+                  ...SEAT,
+                },
+              ],
+              seq: [
+                {
+                  to: 0,
+                  move: 0.5,
+                  hold: 5,
+                  cap: "Pull up under the edge · 5 s",
+                },
+                { to: 1, move: 0.4, hold: 0 },
+                { to: 2, move: 0.4, hold: 5, cap: "Press down on top · 5 s" },
+                { to: 1, move: 0.4, hold: 0 },
+              ],
+            },
+            legext: {
+              name: "Leg straighten",
+              tags: ["Thighs"],
+              sets: 2,
+              reps: 8,
+              each: true,
+              note: "hold 2 s",
+              cues: [
+                "Straighten one knee until the leg is level.",
+                "Pull your toes toward you and tighten the thigh for two seconds.",
+                "Lower with control.",
+              ],
+              props: ["floor", "chair"],
+              work: ["thighN", "shinN"],
+              poses: [
+                {
+                  hip: [84, 93],
+                  torso: -90,
+                  armN: { ik: [90, 94] },
+                  legN: { fk: [0, 90], foot: 0 },
+                  legF: { ik: [109, 123] },
+                },
+                {
+                  hip: [84, 93],
+                  torso: -90,
+                  armN: { ik: [90, 94] },
+                  legN: { fk: [-2, 4], foot: -78 },
+                  legF: { ik: [109, 123] },
+                },
+              ],
+              seq: [
+                { to: 1, move: 1.2, hold: 2, cap: "Straighten · squeeze 2 s" },
+                { to: 0, move: 1.8, hold: 0.4, cap: "Lower slowly" },
+              ],
+            },
+            bridge: {
+              name: "Glute bridge",
+              tags: ["Butt", "Low-back support"],
+              sets: 2,
+              reps: 10,
+              note: "hold 2 s",
+              cues: [
+                "On your back, knees bent, feet flat.",
+                "Flatten your low back into the bed first, then lift your hips.",
+                "Squeeze your butt at the top. Stop when hips, ribs and knees line up. Do not arch higher.",
+              ],
+              props: ["floor", "bed", "pillowHead"],
+              work: ["thighN"],
+              poses: [
+                {
+                  hip: [128, 95.5],
+                  torso: 180,
+                  head: 190,
+                  armN: { ik: [133, 96.5] },
+                  ...FLAT,
+                },
+                {
+                  hip: [124.6, 79.3],
+                  torso: 155,
+                  head: 190,
+                  armN: { ik: [133, 96.5] },
+                  ...FLAT,
+                },
+              ],
+              seq: [
+                { to: 1, move: 1.4, hold: 2, cap: "Lift · squeeze 2 s" },
+                { to: 0, move: 1.8, hold: 0.6, cap: "Lower slowly" },
+              ],
+            },
+            sideleg: {
+              name: "Side leg raise",
+              tags: ["Side of butt", "Outer thigh"],
+              sets: 2,
+              reps: 10,
+              each: true,
+              note: "slow down",
+              cues: [
+                "On your side, bottom arm under your head, legs straight and stacked.",
+                "Lift the top leg to about hip height, heel leading, toes pointing forward.",
+                "Do not roll backward. Lower slowly.",
+              ],
+              props: ["floor", "bed"],
+              work: ["thighN", "shinN"],
+              opt: {
+                legRoot: [0, -5],
+                legRootF: [0, 3],
+                shRoot: [0, -5],
+                shRootF: [0, 4],
+                torsoW: 15,
+                foot: 5,
+              },
+              poses: [
+                {
+                  hip: [126, 92],
+                  torso: 180,
+                  head: 198,
+                  armN: { ik: [106, 96.5], bend: -1 },
+                  armF: { fk: [180, 180] },
+                  legN: { fk: [-2, -2], foot: 88 },
+                  legF: { fk: [1, 1], foot: 91 },
+                },
+                {
+                  hip: [126, 92],
+                  torso: 180,
+                  head: 198,
+                  armN: { ik: [106, 96.5], bend: -1 },
+                  armF: { fk: [180, 180] },
+                  legN: { fk: [-30, -30], foot: 60 },
+                  legF: { fk: [1, 1], foot: 91 },
+                },
+              ],
+              seq: [
+                { to: 1, move: 1.2, hold: 1, cap: "Lift · heel leads" },
+                { to: 0, move: 1.8, hold: 0.4, cap: "Lower slowly" },
+              ],
+            },
+            wraise: {
+              name: "Face-down W raise",
+              tags: ["Upper back", "Shoulders back"],
+              sets: 2,
+              reps: 8,
+              note: "hold 2 s",
+              cues: [
+                "Face down, a pillow under your hips, forehead resting on the bed.",
+                "Elbows bent by your ribs. Lift elbows and hands a few centimetres and pinch your shoulder blades.",
+                "Forehead and chest stay down. Only the arms lift.",
+              ],
+              props: ["floor", "bed", "pillowHip"],
+              work: ["uarmN", "farmN"],
+              poses: [
+                {
+                  hip: [128, 91.5],
+                  torso: 176,
+                  head: 188,
+                  armN: { fk: [10, 182] },
+                  legN: { fk: [4, 3], foot: 30 },
+                },
+                {
+                  hip: [128, 91.5],
+                  torso: 177.5,
+                  head: 189,
+                  armN: { fk: [-24, 184] },
+                  legN: { fk: [4, 3], foot: 30 },
+                },
+              ],
+              seq: [
+                { to: 1, move: 1.2, hold: 2, cap: "Lift elbows · squeeze 2 s" },
+                { to: 0, move: 1.6, hold: 0.6, cap: "Lower" },
+              ],
+            },
+            elbow: {
+              name: "Elbow press",
+              tags: ["Mid-back", "Rear shoulders"],
+              sets: 2,
+              reps: 8,
+              note: "hold 2 s",
+              cues: [
+                "On your back, elbows bent beside your ribs, fists pointing at the ceiling.",
+                "Drive your elbows down into the bed so your chest rises.",
+                "Head stays heavy on the pillow.",
+              ],
+              props: ["floor", "bed", "pillowHead"],
+              work: ["uarmN", "farmN"],
+              poses: [
+                {
+                  hip: [128, 95.5],
+                  torso: 180,
+                  head: 190,
+                  armN: { fk: [3, -90] },
+                  ...FLAT,
+                },
+                {
+                  hip: [128, 95.5],
+                  torso: 191,
+                  head: 164,
+                  armN: { fk: [21.5, -80] },
+                  ...FLAT,
+                },
+              ],
+              seq: [
+                {
+                  to: 1,
+                  move: 1.2,
+                  hold: 2,
+                  cap: "Elbows down · chest up · 2 s",
+                },
+                { to: 0, move: 1.6, hold: 0.6, cap: "Lower" },
+              ],
+            },
+            sitstand: {
+              name: "Sit to stand",
+              view: "-13 3 210 131.25",
+              tags: ["Thighs", "Butt"],
+              sets: 2,
+              reps: 6,
+              note: "3 s down",
+              cues: [
+                "Sit on the bed edge or the chair, feet under your knees.",
+                "Lean forward and stand up without using your hands.",
+                "Take three seconds to sit back down. This is the only move on your feet.",
+              ],
+              props: ["floor", "chair"],
+              work: ["thighN", "shinN"],
+              poses: [
+                { hip: [84, 93], torso: -88, armN: { fk: [70, -45] }, ...SEAT },
+                { hip: [84, 93], torso: -64, armN: { fk: [94, -21] }, ...SEAT },
+                {
+                  hip: [113, 63.3],
+                  torso: -90,
+                  armN: { fk: [70, -45] },
+                  ...SEAT,
+                },
+              ],
+              seq: [
+                { to: 1, move: 0.7, hold: 0, cap: "Lean forward" },
+                { to: 2, move: 1.3, hold: 0.6, cap: "Stand tall" },
+                { to: 1, move: 3, hold: 0, cap: "3 s down" },
+                { to: 0, move: 0.5, hold: 0.6, cap: "Sit" },
+              ],
+            },
+          },
+        };
+
+        /* ---------- Stick-figure engine ---------- */
+        const NS = "http://www.w3.org/2000/svg";
+        const RAD = Math.PI / 180;
+        const BODY = {
+          torso: 36,
+          neck: 14,
+          head: 8,
+          ua: 21,
+          fa: 21,
+          th: 30,
+          sh: 30,
+          foot: 9,
+          torsoW: 9,
+          grabDy: 4,
+          legRoot: [0, 0],
+          legRootF: [0, 0],
+          shRoot: [0, 0],
+          shRootF: [0, 0],
+        };
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const ease = (t) =>
+          t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const add = (p, o) => [p[0] + o[0], p[1] + o[1]];
+        const polar = (p, len, deg) => [
+          p[0] + len * Math.cos(deg * RAD),
+          p[1] + len * Math.sin(deg * RAD),
+        ];
+
+        function ik(root, target, l1, l2, bend) {
+          const dx = target[0] - root[0],
+            dy = target[1] - root[1];
+          const d = Math.min(
+            l1 + l2 - 0.01,
+            Math.max(Math.abs(l1 - l2) + 0.01, Math.hypot(dx, dy)),
+          );
+          const a = Math.atan2(dy, dx);
+          const al = Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d));
+          return [
+            [
+              root[0] + l1 * Math.cos(a + bend * al),
+              root[1] + l1 * Math.sin(a + bend * al),
+            ],
+            [root[0] + d * Math.cos(a), root[1] + d * Math.sin(a)],
+          ];
+        }
+        function fk(root, a1, a2, l1, l2) {
+          const j = polar(root, l1, a1);
+          return [j, polar(j, l2, a2)];
+        }
+
+        function norm(p) {
+          return {
+            hip: p.hip,
+            torso: p.torso,
+            head: p.head ?? p.torso,
+            armN: p.armN,
+            armF: p.armF || p.armN,
+            legN: p.legN,
+            legF: p.legF || p.legN,
+          };
+        }
+        function mixLimb(a, b, t) {
+          const o = { bend: a.bend, foot: lerp(a.foot ?? 0, b.foot ?? 0, t) };
+          if (a.fk)
+            o.fk = [lerp(a.fk[0], b.fk[0], t), lerp(a.fk[1], b.fk[1], t)];
+          if (a.ik)
+            o.ik = [lerp(a.ik[0], b.ik[0], t), lerp(a.ik[1], b.ik[1], t)];
+          if (a.grab != null) o.grab = lerp(a.grab, b.grab, t);
+          return o;
+        }
+        function mix(p, q, t) {
+          return {
+            hip: [lerp(p.hip[0], q.hip[0], t), lerp(p.hip[1], q.hip[1], t)],
+            torso: lerp(p.torso, q.torso, t),
+            head: lerp(p.head, q.head, t),
+            armN: mixLimb(p.armN, q.armN, t),
+            armF: mixLimb(p.armF, q.armF, t),
+            legN: mixLimb(p.legN, q.legN, t),
+            legF: mixLimb(p.legF, q.legF, t),
+          };
+        }
+        function solve(p, o) {
+          const S = polar(p.hip, o.torso, p.torso);
+          const leg = (l, root) => {
+            const [k, a] = l.ik
+              ? ik(root, l.ik, o.th, o.sh, l.bend ?? -1)
+              : fk(root, l.fk[0], l.fk[1], o.th, o.sh);
+            return { root, k, a, toe: polar(a, o.foot, l.foot ?? 0) };
+          };
+          const LN = leg(p.legN, add(p.hip, o.legRoot)),
+            LF = leg(p.legF, add(p.hip, o.legRootF));
+          const arm = (l, root) => {
+            let r;
+            if (l.grab != null) {
+              const g = [
+                lerp(LN.root[0], LN.k[0], l.grab),
+                lerp(LN.root[1], LN.k[1], l.grab) + o.grabDy,
+              ];
+              r = ik(root, g, o.ua, o.fa, l.bend ?? 1);
+            } else if (l.ik) r = ik(root, l.ik, o.ua, o.fa, l.bend ?? 1);
+            else r = fk(root, l.fk[0], l.fk[1], o.ua, o.fa);
+            return { root, e: r[0], h: r[1] };
+          };
+          return {
+            hip: p.hip,
+            S,
+            head: polar(S, o.neck, p.head),
+            LN,
+            LF,
+            AN: arm(p.armN, add(S, o.shRoot)),
+            AF: arm(p.armF, add(S, o.shRootF)),
+          };
+        }
+
+        function svgEl(tag, attrs, parent) {
+          const e = document.createElementNS(NS, tag);
+          for (const k in attrs) e.setAttribute(k, attrs[k]);
+          if (parent) parent.appendChild(e);
+          return e;
+        }
+        function drawProps(svg, list) {
+          const g = svgEl("g", {}, svg);
+          const line = (x1, y1, x2, y2, c = "p-line") =>
+            svgEl("line", { x1, y1, x2, y2, class: c }, g);
+          const rect = (x, y, width, height, rx, c) =>
+            svgEl("rect", { x, y, width, height, rx, class: c }, g);
+          for (const p of list) {
+            if (p === "floor") line(-60, 128, 300, 128);
+            if (p === "chair") {
+              line(68, 99, 65, 50, "p-line thick");
+              line(70, 102, 70, 128);
+              line(102, 102, 102, 128);
+              rect(64, 98, 42, 4.5, 2, "p-fill");
+            }
+            if (p === "table") {
+              line(180, 80, 180, 128);
+              rect(100, 76, 90, 4.5, 2, "p-fill");
+            }
+            if (p === "bed") {
+              line(54, 114, 54, 128);
+              line(194, 114, 194, 128);
+              rect(14, 100, 212, 15, 5, "p-fill");
+            }
+            if (p === "pillowHead") rect(58, 94.5, 32, 8, 4, "p-soft");
+            if (p === "pillowHip") rect(112, 94.5, 34, 7.5, 3.5, "p-soft");
+          }
+        }
+
+        const figs = new Set();
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        class Fig {
+          constructor(host, m, onCycle) {
+            this.m = m;
+            this.onCycle = onCycle;
+            this.o = Object.assign({}, BODY, m.opt || {});
+            this.poses = m.poses.map(norm);
+            this.box = document.createElement("button");
+            this.box.type = "button";
+            this.box.className = "figbox";
+            this.box.setAttribute(
+              "aria-label",
+              m.name + " animation. Press to pause or play.",
+            );
+            const svg = svgEl(
+              "svg",
+              {
+                viewBox:
+                  m.view ||
+                  (m.props.includes("bed") ? "40 34 168 105" : "36 24 176 110"),
+                role: "img",
+                "aria-label": m.name + " demonstration",
+              },
+              this.box,
+            );
+            drawProps(svg, m.props);
+            const g = svgEl("g", {}, svg);
+            const seg = (cls, w) =>
+              svgEl("line", { class: "seg " + cls, "stroke-width": w }, g);
+            const wk = (n) => ((m.work || []).includes(n) ? "work" : "");
+            this.e = {
+              aFu: seg("far", 6),
+              aFl: seg("far", 6),
+              lFu: seg("far", 7),
+              lFl: seg("far", 7),
+              lFf: seg("far", 6),
+              torso: seg(wk("torso"), this.o.torsoW),
+              lNu: seg(wk("thighN"), 7),
+              lNl: seg(wk("shinN"), 7),
+              lNf: seg(wk("shinN"), 6),
+              head: svgEl("circle", { class: "head", r: this.o.head }, g),
+              aNu: seg(wk("uarmN"), 6),
+              aNl: seg(wk("farmN"), 6),
+              hand: svgEl(
+                "circle",
+                { class: "hand " + wk("farmN"), r: 3.4 },
+                g,
+              ),
+            };
+            this.fx = (m.fx || []).map((f) => {
+              const [x, y] = f.at,
+                d = f.dir;
+              const el = svgEl(
+                "path",
+                {
+                  class: "fx",
+                  d: `M${x} ${y - 6 * d}L${x} ${y + 6 * d}M${x - 4} ${y + 2 * d}L${x} ${y + 6 * d}L${x + 4} ${y + 2 * d}`,
+                },
+                g,
+              );
+              return { el, step: f.step, on: false };
+            });
+            const bar = document.createElement("span");
+            bar.className = "capbar";
+            this.cap = document.createElement("span");
+            this.cap.className = "cap";
+            this.state = document.createElement("span");
+            this.state.className = "state";
+            this.state.textContent = "Paused";
+            bar.append(this.cap, this.state);
+            this.box.appendChild(bar);
+            host.appendChild(this.box);
+            this.box.addEventListener("click", () =>
+              this.setPlaying(!this.playing),
+            );
+            this.visible = true;
+            this.reset();
+            this.setPlaying(!calm);
+            figs.add(this);
+          }
+          reset() {
+            const seq = this.m.seq;
+            this.i = 0;
+            this.phase = "move";
+            this.t = 0;
+            this.from = this.poses[seq[seq.length - 1].to];
+            this.cap.textContent = seq[0].cap || "";
+            this.draw(calm ? this.poses[seq[0].to] : this.from);
+          }
+          setPlaying(v) {
+            this.playing = v;
+            this.box.classList.toggle("paused", !v);
+            this.box.setAttribute("aria-pressed", String(!v));
+          }
+          destroy() {
+            figs.delete(this);
+            this.box.remove();
+          }
+          step(dt) {
+            const seq = this.m.seq,
+              s = seq[this.i];
+            this.t += dt;
+            let pose;
+            if (this.phase === "move") {
+              const k = s.move > 0 ? Math.min(1, this.t / s.move) : 1;
+              pose = mix(this.from, this.poses[s.to], ease(k));
+              if (k >= 1) {
+                this.phase = "hold";
+                this.t = 0;
+              }
+            } else {
+              pose = this.poses[s.to];
+              if (this.t >= s.hold) {
+                this.from = this.poses[s.to];
+                this.i = (this.i + 1) % seq.length;
+                this.phase = "move";
+                this.t = 0;
+                if (seq[this.i].cap) this.cap.textContent = seq[this.i].cap;
+                if (this.i === 0 && this.onCycle) this.onCycle();
+              }
+            }
+            for (const f of this.fx) {
+              const on = this.i === f.step && this.phase === "hold";
+              if (on !== f.on) {
+                f.on = on;
+                f.el.classList.toggle("on", on);
+              }
+            }
+            this.draw(pose);
+          }
+          draw(pose) {
+            const s = solve(pose, this.o),
+              e = this.e;
+            const L = (el, a, b) => {
+              el.setAttribute("x1", a[0].toFixed(1));
+              el.setAttribute("y1", a[1].toFixed(1));
+              el.setAttribute("x2", b[0].toFixed(1));
+              el.setAttribute("y2", b[1].toFixed(1));
+            };
+            L(e.torso, s.hip, s.S);
+            L(e.lFu, s.LF.root, s.LF.k);
+            L(e.lFl, s.LF.k, s.LF.a);
+            L(e.lFf, s.LF.a, s.LF.toe);
+            L(e.lNu, s.LN.root, s.LN.k);
+            L(e.lNl, s.LN.k, s.LN.a);
+            L(e.lNf, s.LN.a, s.LN.toe);
+            L(e.aFu, s.AF.root, s.AF.e);
+            L(e.aFl, s.AF.e, s.AF.h);
+            L(e.aNu, s.AN.root, s.AN.e);
+            L(e.aNl, s.AN.e, s.AN.h);
+            e.head.setAttribute("cx", s.head[0].toFixed(1));
+            e.head.setAttribute("cy", s.head[1].toFixed(1));
+            e.hand.setAttribute("cx", s.AN.h[0].toFixed(1));
+            e.hand.setAttribute("cy", s.AN.h[1].toFixed(1));
+          }
+        }
+
+        let last = 0;
+        function frame(ts) {
+          const dt = Math.min(0.1, (ts - last) / 1000 || 0);
+          last = ts;
+          for (const f of figs) if (f.playing && f.visible) f.step(dt);
+          requestAnimationFrame(frame);
+        }
+
+        /* ---------- Page ---------- */
+        const $ = (s) => document.querySelector(s);
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"]/g,
+            (c) =>
+              ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+          );
+        const doseText = (m) =>
+          `${m.sets} × ${m.reps}${m.unit ? " " + m.unit : ""}${m.each ? " each side" : ""}${m.note ? " · " + m.note : ""}`;
+        const DAYS = [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ];
+        const iso = (d) =>
+          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const sessionFor = (dow) =>
+          PLAN.sessions.find((s) => s.days.includes(dow));
+        const KEY = "chair-bed-plan-done";
+        function loadDone() {
+          try {
+            return JSON.parse(localStorage.getItem(KEY)) || {};
+          } catch {
+            return {};
+          }
+        }
+        function saveDone(d) {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(d));
+          } catch {}
+        }
+
+        function renderMoves() {
+          const io =
+            "IntersectionObserver" in window
+              ? new IntersectionObserver(
+                  (es) =>
+                    es.forEach((en) => {
+                      if (en.target._fig)
+                        en.target._fig.visible = en.isIntersecting;
+                    }),
+                  { rootMargin: "80px" },
+                )
+              : null;
+          for (const sess of PLAN.sessions) {
+            const ol = document.querySelector(`[data-moves="${sess.id}"]`);
+            sess.moves.forEach((id, n) => {
+              const m = PLAN.moves[id];
+              const li = document.createElement("li");
+              li.className = "move";
+              li.innerHTML = `<div class="fig-host"></div>
+        <div class="move-body">
+          <div class="move-head"><span class="idx">${n + 1}</span><h3>${esc(m.name)}</h3></div>
+          <p class="tags">${m.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</p>
+          <p class="dose">${esc(doseText(m))}</p>
+          <ul class="cues">${m.cues.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+        </div>`;
+              ol.appendChild(li);
+              const f = new Fig(li.querySelector(".fig-host"), m);
+              if (io) {
+                f.visible = false;
+                f.box._fig = f;
+                io.observe(f.box);
+              }
+            });
+          }
+        }
+
+        function renderToday() {
+          const now = new Date(),
+            dow = now.getDay(),
+            done = loadDone();
+          const sess = sessionFor(dow),
+            other = PLAN.sessions.find((s) => s !== sess);
+          const next = sessionFor((dow + 1) % 7);
+          const isDone = !!done[iso(now)];
+          let html = `<p class="mono">Today · ${DAYS[dow]}</p>`;
+          if (!sess) {
+            html += `<h2>Rest day</h2><p>Nothing scheduled. If you feel like moving anyway, pick either one.</p>
+      <div class="today-actions">${PLAN.sessions.map((s) => `<button type="button" class="btn-quiet" data-start="${s.id}">${esc(s.name)}</button>`).join("")}</div>`;
+          } else if (isDone) {
+            html += `<h2>Done for today</h2><p>${next ? "Tomorrow: " + esc(next.name.toLowerCase()) + "." : "Tomorrow is a rest day."}</p>
+      <div class="today-actions"><button type="button" class="btn-quiet" data-start="${sess.id}">Run it again</button></div>`;
+          } else {
+            html += `<h2>${esc(sess.name)}</h2><p>${esc(sess.where)}. Five moves, 10 to 15 minutes.</p>
+      <div class="today-actions"><button type="button" class="btn" data-start="${sess.id}">Start</button>
+      <button type="button" class="btn-quiet" data-start="${other.id}">Do the ${esc(other.name.toLowerCase())} instead</button></div>`;
+          }
+          const mon = new Date(now);
+          mon.setDate(now.getDate() - ((dow + 6) % 7));
+          let week = "";
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(mon);
+            d.setDate(mon.getDate() + i);
+            const s = sessionFor(d.getDay());
+            const cls = [
+              iso(d) === iso(now) ? "is-today" : "",
+              done[iso(d)] ? "done" : "",
+              s ? "" : "off",
+            ]
+              .filter(Boolean)
+              .join(" ");
+            week += `<li class="${cls}"><span class="d">${DAYS[d.getDay()].slice(0, 3)}</span><span class="dot"></span><span class="w">${s ? esc(s.name.split(" ")[0]) : "Off"}</span></li>`;
+          }
+          html += `<ol class="week" aria-label="This week">${week}</ol>`;
+          $("#today").innerHTML = html;
+        }
+
+        /* ---------- Guided session ---------- */
+        const dlg = $("#player"),
+          stage = $("#pl-stage"),
+          info = $("#pl-info"),
+          actions = $("#pl-actions");
+        const P = {
+          sid: null,
+          steps: [],
+          k: 0,
+          fig: null,
+          rep: 0,
+          timer: null,
+          restEnd: 0,
+          lock: null,
+        };
+
+        function buildSteps(sess) {
+          const out = [];
+          for (const id of sess.moves) {
+            const m = PLAN.moves[id];
+            for (let s = 1; s <= m.sets; s++) {
+              if (m.each) {
+                out.push({ id, set: s, side: "Left side" });
+                out.push({ id, set: s, side: "Right side" });
+              } else out.push({ id, set: s });
+            }
+          }
+          return out;
+        }
+        function mount(m, onCycle) {
+          stage.hidden = false;
+          if (P.fig) P.fig.destroy();
+          P.fig = new Fig(stage, m, onCycle);
+        }
+        function progress(done) {
+          const n = P.steps.length;
+          $("#pl-count").textContent = done ? "Done" : `${P.k + 1} / ${n}`;
+          $("#pl-fill").style.transform = `scaleX(${done ? 1 : P.k / n})`;
+        }
+        function stepLabel(st) {
+          const m = PLAN.moves[st.id];
+          return `Set ${st.set} of ${m.sets}${st.side ? " · " + st.side : ""}`;
+        }
+
+        function showWork() {
+          clearInterval(P.timer);
+          const st = P.steps[P.k],
+            m = PLAN.moves[st.id];
+          P.rep = 0;
+          const unit = m.unit || "reps";
+          mount(m, () => {
+            P.rep = Math.min(m.reps, P.rep + 1);
+            const el = $("#pl-rep");
+            if (el) el.firstChild.textContent = P.rep;
+          });
+          info.innerHTML = `<p class="tags">${m.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</p>
+    <h2>${esc(m.name)}</h2>
+    <p class="pl-set">${esc(stepLabel(st))}${m.note ? " · " + esc(m.note) : ""}</p>
+    <p class="pl-rep" id="pl-rep">0<small>/ ${m.reps} ${esc(unit)}</small></p>
+    <ul class="cues">${m.cues.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
+          actions.innerHTML = `<button type="button" class="btn" data-act="done">Set done</button><span class="mono">Move with the figure</span>`;
+          progress(false);
+          actions.querySelector(".btn").focus();
+        }
+        function showRest() {
+          const nx = P.steps[P.k + 1],
+            m = PLAN.moves[nx.id];
+          mount(m);
+          P.restEnd = Date.now() + PLAN.rest * 1000;
+          info.innerHTML = `<p class="mono">Rest</p><p class="pl-clock" id="pl-clock">0:${String(PLAN.rest).padStart(2, "0")}</p>
+    <p>Next: <b>${esc(m.name)}</b> · ${esc(stepLabel(nx).toLowerCase())}</p>`;
+          actions.innerHTML = `<button type="button" class="btn" data-act="skip">Skip rest</button>`;
+          clearInterval(P.timer);
+          P.timer = setInterval(() => {
+            const r = Math.max(0, Math.ceil((P.restEnd - Date.now()) / 1000));
+            const el = $("#pl-clock");
+            if (el) el.textContent = `0:${String(r).padStart(2, "0")}`;
+            if (r <= 0) {
+              P.k++;
+              showWork();
+            }
+          }, 200);
+          actions.querySelector(".btn").focus();
+        }
+        function showDone() {
+          clearInterval(P.timer);
+          const now = new Date(),
+            done = loadDone();
+          done[iso(now)] = P.sid;
+          saveDone(done);
+          const next = sessionFor((now.getDay() + 1) % 7);
+          if (P.fig) {
+            P.fig.destroy();
+            P.fig = null;
+          }
+          stage.hidden = true;
+          info.innerHTML = `<p class="mono">Finished</p><h2>Session done</h2><p>That is everything for today. ${next ? "Tomorrow: " + esc(next.name.toLowerCase()) + "." : "Tomorrow is a rest day."}</p>`;
+          actions.innerHTML = `<button type="button" class="btn" data-act="close">Close</button>`;
+          progress(true);
+          renderToday();
+          actions.querySelector(".btn").focus();
+        }
+        function advance() {
+          const st = P.steps[P.k];
+          if (P.k >= P.steps.length - 1) return showDone();
+          if (st.side === "Left side") {
+            P.k++;
+            return showWork();
+          }
+          showRest();
+        }
+        function openPlayer(sid, k) {
+          const sess = PLAN.sessions.find((s) => s.id === sid);
+          if (!sess) return;
+          P.sid = sid;
+          P.steps = buildSteps(sess);
+          P.k = Math.min(k || 0, P.steps.length - 1);
+          if (!dlg.open) dlg.showModal();
+          showWork();
+          try {
+            navigator.wakeLock
+              ?.request("screen")
+              .then((l) => {
+                P.lock = l;
+              })
+              .catch(() => {});
+          } catch {}
+        }
+        function closePlayer() {
+          clearInterval(P.timer);
+          if (P.fig) {
+            P.fig.destroy();
+            P.fig = null;
+          }
+          try {
+            P.lock?.release();
+          } catch {}
+          P.lock = null;
+          P.sid = null;
+          if (dlg.open) dlg.close();
+        }
+        dlg.addEventListener("close", closePlayer);
+        $("#pl-close").addEventListener("click", closePlayer);
+        actions.addEventListener("click", (e) => {
+          const act = e.target.closest("[data-act]")?.dataset.act;
+          if (act === "done") advance();
+          if (act === "skip") {
+            P.k++;
+            showWork();
+          }
+          if (act === "close") closePlayer();
+        });
+        document.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-start]");
+          if (b) openPlayer(b.dataset.start, 0);
+        });
+
+        function start(d) {
+          renderMoves();
+          renderToday();
+          requestAnimationFrame(frame);
+          if (d && d.open && d.sid) openPlayer(d.sid, d.k | 0);
+        }
+        const hot = window.claude?.hot;
+        hot?.snapshot?.(() => ({ open: dlg.open, sid: P.sid, k: P.k }));
+        if (hot?.ready) hot.ready(start);
+        else start(hot?.data ?? {});
+      })();
+    </script>
+  </body>
+</html>
